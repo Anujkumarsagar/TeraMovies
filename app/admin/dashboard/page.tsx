@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { onAuthStateChanged } from 'firebase/auth'
 import { collection, addDoc, onSnapshot, query, orderBy } from 'firebase/firestore'
 import { auth, db } from '@/lib/firebase'
+import Image from 'next/image'
 
 interface Movie {
   id: string;
@@ -125,7 +126,7 @@ export default function AdminDashboard() {
               {searchResults.map((movie: any) => (
                 <li key={movie.id} className="py-4 flex items-center justify-between">
                   <div className="flex items-center">
-                    <img src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`} alt={movie.title} className="h-10 w-10 rounded-full" />
+                    <Image  src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`} alt={movie.title} className="h-10 w-10 rounded-full" />
                     <p className="ml-4 text-sm font-medium text-gray-900">{movie.title}</p>
                   </div>
                   <div className="flex items-center">

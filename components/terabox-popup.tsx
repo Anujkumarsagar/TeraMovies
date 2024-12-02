@@ -6,23 +6,23 @@ import { Input } from "@/components/ui/input"
 
 interface TeraboxPopupProps {
   isOpen: boolean
-  onClose: () => void
-  link: string
+  videoLink: string
+  setIsPopupOpen: React.Dispatch<React.SetStateAction<boolean>>
 }
 
-export function TeraboxPopup({ isOpen, onClose, link }: TeraboxPopupProps) {
+export function TeraboxPopup({ isOpen, videoLink, setIsPopupOpen }: TeraboxPopupProps) {
   const [copied, setCopied] = useState(false)
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(link)
+    navigator.clipboard.writeText(videoLink)
     setCopied(true)
     setTimeout(() => setCopied(false) , 2000)
-    setTimeout(() => onClose() , 800)
+    setTimeout(() => setIsPopupOpen(false) , 800)
     
   }
 
   return (
-    <Dialog open={isOpen}  onOpenChange={onClose}>
+    <Dialog open={isOpen}  onOpenChange={setIsPopupOpen}>
       <DialogContent className="sm:scale-50 text-white">
         <DialogHeader>
           <DialogTitle className="text-center">Terabox Link</DialogTitle>
@@ -30,7 +30,7 @@ export function TeraboxPopup({ isOpen, onClose, link }: TeraboxPopupProps) {
         <div className="flex items-center space-x-2">
           <Input
             readOnly
-            value={link}
+            value={videoLink}
             className="flex-1 bg-black rounded-xl"
           />
           <Button size="icon" onClick={handleCopy}>
@@ -40,7 +40,7 @@ export function TeraboxPopup({ isOpen, onClose, link }: TeraboxPopupProps) {
         <Button
           variant="outline"
           className="mt-4 w-full rounded-full bg-red-500"
-          onClick={() => window.open(link, '_blank')}
+          onClick={() => window.open(videoLink, '_blank')}
         >
           Open Link
         </Button>

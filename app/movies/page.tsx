@@ -8,19 +8,27 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useEffect, useState } from "react"
 
-//lazy loadin 
-// const MovieCard = React.lazy(() => import('@/components/movie-card'));
+interface Movie {
+  id: string
+  title: string
+  original_title: string
+  name: string
+  poster_path: string
+  release_date?: string
+  first_air_date?: string
+  vote_average: string
+}
+
 export default function MoviesAndShows() {
 
-  
   const trendingurl = 'https://api.themoviedb.org/3/trending/movie/day?language=en-US';
   const generurl = 'https://api.themoviedb.org/3/genre/movie/list?language=en'
   const popularityurl = `https://api.themoviedb.org/3/discover/movie?include_adult=true&include_video=false&language=en-US&page=1&sort_by=popularity.insc&with_release_type=2|3&release_date.gte={min_date}&release_date.lte={max_date}`
-const toprated = `https://api.themoviedb.org/3/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=vote_average.desc&without_genres=99,10755&vote_count.gte=200`
+  const toprated = `https://api.themoviedb.org/3/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=vote_average.desc&without_genres=99,10755&vote_count.gte=200`
 
-const recenseries = `'https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=1&sort_by=popularity.desc&air_date.lte={max_date}&air_date.gte={min_date}`
+  const recenseries = `'https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=1&sort_by=popularity.desc&air_date.lte={max_date}&air_date.gte={min_date}`
 
-const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=2&sort_by=vote_average.desc&vote_count.gte=200`
+  const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=2&sort_by=vote_average.desc&vote_count.gte=200`
 
   const options = {
     method: 'GET',
@@ -31,22 +39,22 @@ const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=t
   }
 
   // fetch trending movies
-  const [movies, setMovies] = useState([{}]);
+  const [movies, setMovies] = useState<Movie[]>([]);
   //top Rated
-  const [topRated, setToprated] = useState([{}]);
+  const [topRated, setToprated] = useState<Movie[]>([]);
   // const [genres, setGenres] = useState([{}]);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   //top rated series
-  const [topRatedseries, setTopratedseries] = useState([{}]);
+  const [topRatedseries, setTopratedseries] = useState<Movie[]>([]);
 
   //popular movies
-  const [popularMovies, setPopularMovies] = useState([{}]);
+  const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
   const [min_date, setMinDate] = useState('2022-01-01');
   const [max_date, setMaxDate] = useState('2022-12-31');
 
   //recent series
-  const [recentSeries, setRecentSeries] = useState([{}]);
+  const [recentSeries, setRecentSeries] = useState<Movie[]>([]);
 
   useEffect(() => {
     const minDate = new Date().toISOString().split('T')[0];
@@ -119,9 +127,8 @@ const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=t
   console.log("Recent Series", recentSeries)
 
   if (error) return <div>{error}</div>;
-  console.log(movies[0].poster_path)
-  // console.log("Geners", genres)
-
+  if (!movies.length) return null;
+  
   return (
     <div className="bg-[#141414] h-full">
       <div className="min-h-screen py-16 mx-auto bg-[#141414] text-white">
@@ -141,7 +148,7 @@ const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=t
                 <div key={movie.id} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
-                    title={`${movie.original_title}`}
+                    title={movie.original_title || 'Untitled'}
                     image={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
                     year={movie.release_date}
                     rating={movie.vote_average}
@@ -155,7 +162,7 @@ const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=t
                 <div key={movie.id} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
-                    title={`${movie.title}`}
+                    title={movie.title || 'Untitled'}
                     image={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
                     year={movie.release_date}
                     rating={movie.vote_average}
@@ -169,7 +176,7 @@ const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=t
                 <div key={movie.id} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
-                    title={movie.title}
+                    title={movie.title || 'Untitled'}
                     image={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
                     year={movie.release_date}
                     rating={movie.vote_average}
@@ -199,7 +206,7 @@ const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=t
                 <div key={movie.id} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
-                    title={movie.name}
+                    title={movie.name || 'Untitled'}
                     image={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
                     year={movie.first_air_date}
                     rating={movie.vote_average}
