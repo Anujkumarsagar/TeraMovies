@@ -23,7 +23,11 @@ import {
 } from "@/components/ui/accordion"
 import { useRouter } from "next/navigation"
 
-const movieThumbnails = Array(12).fill("/placeholder.svg")
+interface MovieThumbnail {
+  id: string;
+  title: string;
+  poster_path: string;
+}
 
 const faqs = [
   {
@@ -44,7 +48,7 @@ const faqs = [
   },
   {
     question: "How do I sign up for StreamVibe?",
-    answer: "You can sign up for StreamVibe by visiting our website and clicking the 'Start Free Trial' button."
+    answer: "You can sign up for StreamVibe by visiting our website and clicking the &apos;Start Free Trial&apos; button."
   },
   {
     question: "What is the StreamVibe free trial?",
@@ -72,9 +76,7 @@ export default function Support() {
     }
   }
 
-  const [movieThumbnails, setmovieThumbnails] = useState([{}])
-  const [error, setError] = useState(null);
-
+  const [movieThumbnails, setMovieThumbnails] = useState<MovieThumbnail[]>([]);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -87,12 +89,14 @@ export default function Support() {
 
   //fetch thumbnails
   const thumbnails = async () => {
-    await fetch(moviethumbnails, options)
-      .then((res) => res.json())
-      .then((json) => setmovieThumbnails(json.results)) // Assuming the movies are in the 'results' field
-      .catch((error) => setError(error));
+    try {
+      const res = await fetch(moviethumbnails, options)
+      const json = await res.json()
+      setMovieThumbnails(json.results)
+    } catch (err) {
+      console.error(err)
+    }
   }
-
 
   useEffect(() => {
     thumbnails()
@@ -116,7 +120,7 @@ export default function Support() {
           <div>
             <h1 className="text-4xl font-bold mb-4">Welcome to our support page!</h1>
             <p className="text-muted-foreground mb-8">
-              We're here to help you with any problems you may be having with our product.
+              We&apos;re here to help you with any problems you may be having with our product.
             </p>
             
             <div className="grid grid-cols-4 gap-4 m-auto">
@@ -234,7 +238,7 @@ export default function Support() {
             <Button className="outline rounded-xl">Ask a Question</Button>
           </div>
           <p className="text-muted-foreground mb-12">
-            Got questions? We've got answers! Check out our FAQ section to find answers to the most common questions about StreamVibe.
+            Got questions? We&apos;ve got answers! Check out our FAQ section to find answers to the most common questions about StreamVibe.
           </p>
           <Accordion type="single" collapsible className="w-full space-y-4">
             {faqs.map((faq, index) => (
@@ -263,8 +267,8 @@ export default function Support() {
               <Button className="bg-red-600 hover:bg-red-700 rounded-xl">Start a Free Trial</Button>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              {movieThumbnails.slice(6,12).map((movie, i) => (
-                <div key={i} className="aspect-video relative">
+              {movieThumbnails.slice(6,12).map((movie) => (
+                <div key={movie.id} className="aspect-video relative">
                    <Image
                     src={ `https://image.tmdb.org/t/p/w500${movie.poster_path}`}
                     alt={`${movie.title}`}
@@ -282,4 +286,3 @@ export default function Support() {
     </div>
   )
 }
-

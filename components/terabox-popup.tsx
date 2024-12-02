@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, X } from 'lucide-react'
+import { Copy } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -48,4 +48,3 @@ export function TeraboxPopup({ isOpen, videoLink, setIsPopupOpen }: TeraboxPopup
     </Dialog>
   )
 }
-

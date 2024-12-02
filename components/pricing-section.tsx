@@ -26,7 +26,7 @@ export function PricingSection() {
   return (
     <section className="py-24">
       <div className="container px-4 md:px-6">
-        <h2 className="text-3xl font-bold tracking-tight text-center mb-12">Choose the plan that's right for you</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-center mb-12">Choose the plan that&apos;s right for you</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {plans.map((plan) => (
             <Card key={plan.name} className="bg-card/50 backdrop-blur-sm border-muted">
@@ -67,4 +67,3 @@ export function PricingSection() {
     </section>
   )
 }
-

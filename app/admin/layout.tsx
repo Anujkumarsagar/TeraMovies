@@ -1,12 +1,9 @@
+"use client"
+
 import { Inter } from 'next/font/google'
 import '../globals.css'
 
 const inter = Inter({ subsets: ['latin'] })
-
-export const metadata = {
-  title: 'StreamVibe Admin',
-  description: 'Admin panel for StreamVibe',
-}
 
 export default function RootLayout({
   children,
@@ -38,4 +35,3 @@ export default function RootLayout({
     </html>
   )
 }
-

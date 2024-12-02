@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { AnimatePresence, motion } from 'framer-motion'
-import { div } from 'framer-motion/client'
+import Image from 'next/image'
 
 interface Movie {
     id: number
@@ -104,10 +104,12 @@ export function AnimatedSearchNavbar() {
                                             onClick={() => handleMovieClick(movie.id)}
                                         >
                                             <CardContent className="p-4 flex items-center space-x-4">
-                                                <img
+                                                <Image
                                                     src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`}
                                                     alt={`${movie.title} poster`}
-                                                    className="w-16 h-24 object-cover rounded"
+                                                    width={64}
+                                                    height={96}
+                                                    className="object-cover rounded"
                                                 />
                                                 <div>
                                                     <h3 className="font-semibold">{movie.title}</h3>
@@ -127,4 +129,3 @@ export function AnimatedSearchNavbar() {
         </div>
     )
 }
-

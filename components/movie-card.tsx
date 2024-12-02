@@ -12,24 +12,6 @@ interface MovieCardProps {
   rating?: string
 }
 
-interface StyleProps {
-  className?: string
-  onClick?: () => void
-}
-
-interface ImageProps {
-  src: string
-  alt: string
-  fill?: boolean
-  className?: string
-}
-
-interface ButtonProps {
-  size?: "icon"
-  className?: string
-  children?: React.ReactNode
-}
-
 export function MovieCard({ id, title, image, year, rating }: MovieCardProps) {
   const router = useRouter()
 

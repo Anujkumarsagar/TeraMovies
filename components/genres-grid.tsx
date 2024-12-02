@@ -2,13 +2,28 @@
 
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { ArrowRight } from "lucide-react";
 
+interface Genre {
+  id: string;
+  name: string;
+}
+
+interface Movie {
+  id: string;
+  title: string;
+  poster_path: string;
+}
+
+interface MoviesByGenre {
+  [key: string]: Movie[];
+}
+
 export function GenresGrid() {
-  const [genres, setGenres] = useState([]);
-  const [moviesByGenre, setMoviesByGenre] = useState({});
-  const [error, setError] = useState(null);
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [moviesByGenre, setMoviesByGenre] = useState<MoviesByGenre>({});
+  const [error, setError] = useState<string | null>(null);
 
   const genreUrl = `https://api.themoviedb.org/3/genre/movie/list?language=en`;
   const movieByGenreUrl = `https://api.themoviedb.org/3/discover/movie`;
@@ -21,17 +36,19 @@ export function GenresGrid() {
     },
   };
 
-  const fetchGenres = async () => {
+  const fetchGenres = useCallback(async () => {
     try {
       const response = await fetch(genreUrl, options);
       const data = await response.json();
       setGenres(data.genres);
     } catch (error) {
-      setError(error.message);
+      if (error instanceof Error) {
+        setError(error.message);
+      }
     }
-  };
+  }, [genreUrl, options]);
 
-  const fetchMoviesByGenre = async (genreId) => {
+  const fetchMoviesByGenre = useCallback(async (genreId: string) => {
     try {
       const response = await fetch(
         `${movieByGenreUrl}?with_genres=${genreId}`,
@@ -39,23 +56,25 @@ export function GenresGrid() {
       );
       const data = await response.json();
       const filteredMovies = data.results
-        .filter((movie) => movie.poster_path)
+        .filter((movie: Movie) => movie.poster_path)
         .slice(0, 4); // Limit to 4 movies
       setMoviesByGenre((prev) => ({ ...prev, [genreId]: filteredMovies }));
     } catch (error) {
-      setError(error.message);
+      if (error instanceof Error) {
+        setError(error.message);
+      }
     }
-  };
+  }, [movieByGenreUrl, options]);
 
   useEffect(() => {
     fetchGenres();
-  }, []);
+  }, [fetchGenres]);
 
   useEffect(() => {
     genres.forEach((genre) => {
       fetchMoviesByGenre(genre.id);
     });
-  }, [genres]);
+  }, [genres, fetchMoviesByGenre]);
 
   return (
     <section className="py-8">

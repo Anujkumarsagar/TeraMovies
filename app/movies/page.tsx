@@ -22,7 +22,6 @@ interface Movie {
 export default function MoviesAndShows() {
 
   const trendingurl = 'https://api.themoviedb.org/3/trending/movie/day?language=en-US';
-  const generurl = 'https://api.themoviedb.org/3/genre/movie/list?language=en'
   const popularityurl = `https://api.themoviedb.org/3/discover/movie?include_adult=true&include_video=false&language=en-US&page=1&sort_by=popularity.insc&with_release_type=2|3&release_date.gte={min_date}&release_date.lte={max_date}`
   const toprated = `https://api.themoviedb.org/3/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=vote_average.desc&without_genres=99,10755&vote_count.gte=200`
 
@@ -42,7 +41,6 @@ export default function MoviesAndShows() {
   const [movies, setMovies] = useState<Movie[]>([]);
   //top Rated
   const [topRated, setToprated] = useState<Movie[]>([]);
-  // const [genres, setGenres] = useState([{}]);
   const [error, setError] = useState<string | null>(null);
 
   //top rated series
@@ -94,13 +92,6 @@ export default function MoviesAndShows() {
       .then((json) => setTopratedseries(json.results)) // Assuming the movies are in the 'results' field
       .catch((error) => setError(error));
   }
-  // //find Genres
-  // const findGenres = async () => {
-  //   await fetch(generurl, options)
-  //     .then((res) => res.json())
-  //     .then((json) => setGenres(json.genres)) // Assuming the movies are in the 'results' field
-  //     .catch((error) => setError(error));
-  // }
 
   const findTrending = async () => {
     await fetch(trendingurl, options)
@@ -110,16 +101,12 @@ export default function MoviesAndShows() {
   }
 
   useEffect(() => {
-
-    // findGenres();
     findPopular();
     SeriesRecent();
     findTopRatedSeries();
     findTopRated();
     findTrending();
-
-
-  }, []); // Empty dependency array to fetch only once on component mount
+  }, []); 
 
   console.log("Popular", popularMovies)
   console.log("Top Rated", topRated)
@@ -144,7 +131,7 @@ export default function MoviesAndShows() {
             <GenresGrid />
 
             <ScrollSection title="Most Popular">
-              {popularMovies.map((movie, i) => (
+              {popularMovies.map((movie) => (
                 <div key={movie.id} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
@@ -158,7 +145,7 @@ export default function MoviesAndShows() {
             </ScrollSection>
             
             <ScrollSection title="Popular Top 10 in Genres">
-            {topRated.map((movie, i) => (
+            {topRated.map((movie) => (
                 <div key={movie.id} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
@@ -185,22 +172,6 @@ export default function MoviesAndShows() {
               ))}
             </ScrollSection>
 
-           
-
-            {/* <ScrollSection title="Must-Watch Movies">
-              {Array.from({ length: 10 }).map((_, i) => (
-                <div key={i} className="w-[180px] flex-none">
-                  <MovieCard
-                    id="1"
-                    title={`Must Watch ${i + 1}`}
-                    image="/placeholder.svg"
-                    year="2024"
-                    rating="4.9"
-                  />
-                </div>
-              ))}
-            </ScrollSection> */}
-
             <ScrollSection title="TopRated Series">
             {topRatedseries.map((movie) => (
                 <div key={movie.id} className="w-[180px] flex-none">
@@ -214,34 +185,6 @@ export default function MoviesAndShows() {
                 </div>
               ))}
             </ScrollSection>
-
-            {/* <ScrollSection title="Recent Series">
-            {recentSeries.map((movie, i) => (
-                <div key={movie.id} className="w-[180px] flex-none">
-                  <MovieCard
-                    id={movie.id}
-                    title={`${movie.name}`}
-                    image={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                    year={movie.first_air_date}
-                    rating={movie.vote_average}
-                  />
-                </div>
-              ))}
-            </ScrollSection>
-
-            <ScrollSection title="Must-Watch Shows">
-              {Array.from({ length: 10 }).map((_, i) => (
-                <div key={i} className="w-[180px] flex-none">
-                  <MovieCard
-                    id="1"
-                    title={`Must Watch Show ${i + 1}`}
-                    image="/placeholder.svg"
-                    year="2024"
-                    rating="4.6"
-                  />
-                </div>
-              ))}
-            </ScrollSection> */}
           </div>
         </main>
         <Footer />

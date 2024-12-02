@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 
 interface CastMemberProps {
@@ -7,7 +6,7 @@ interface CastMemberProps {
   role?: string
 }
 
-export function CastMember({ name, image, role }: CastMemberProps) {
+export function CastMember({ name }: CastMemberProps) {
   return (
     <Card className="bg-card/50   bg-[#E50914] border-0">
       <CardContent className="p-1 ">
@@ -20,4 +19,3 @@ export function CastMember({ name, image, role }: CastMemberProps) {
     </Card>
   )
 }
-

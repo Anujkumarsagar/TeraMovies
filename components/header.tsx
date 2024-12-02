@@ -1,19 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { Search } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
-import { Menu, X } from 'lucide-react'
-
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { AnimatedSearchNavbar } from "./animated-search-navbar"
 
 
 export function Header() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
   return (
     <header className="fixed top-0  w-full z-50  px-6 bg-black/70 backdrop-blur-sm border-b">
       <div className="container flex h-16 items-center justify-between">
@@ -68,4 +63,3 @@ export function Header() {
     </header>
   )
 }
-

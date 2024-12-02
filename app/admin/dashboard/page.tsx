@@ -44,7 +44,9 @@ export default function AdminDashboard() {
   }, [])
 
   const searchMovies = async () => {
-    const url = `https://api.themoviedb.org/3/search/movie?query=${searchQuery}&include_adult=false&language=en-US&page=1`;
+    if (!searchQuery.trim()) return
+
+    const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(searchQuery)}&include_adult=false&language=en-US&page=1`;
     const options = {
       method: 'GET',
       headers: {
@@ -57,25 +59,34 @@ export default function AdminDashboard() {
       const response = await fetch(url, options);
       if (!response.ok) throw new Error(`Error: ${response.status}`);
       const data = await response.json();
-      setSearchResults(data.results);
+      setSearchResults(data.results.filter((movie: any) => movie.poster_path));
     } catch (error) {
       console.error('API request failed:', error);
     }
   };
-  
 
   const addMovie = async (movie: any) => {
+    if (!customLink.trim()) {
+      alert('Please enter a custom link')
+      return
+    }
+
     try {
-      await addDoc(collection(db, 'movies'), {
+      const movieData = {
         title: movie.title,
         tmdbId: movie.id,
-        customLink: customLink
-      })
+        customLink: customLink,
+        posterPath: movie.poster_path,
+        releaseDate: movie.release_date
+      }
+
+      await addDoc(collection(db, 'movies'), movieData)
       setCustomLink('')
       setSearchResults([])
       setSearchQuery('')
     } catch (error) {
       console.error("Error adding movie: ", error)
+      alert('Failed to add movie')
     }
   }
 
@@ -126,7 +137,15 @@ export default function AdminDashboard() {
               {searchResults.map((movie: any) => (
                 <li key={movie.id} className="py-4 flex items-center justify-between">
                   <div className="flex items-center">
-                    <Image  src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`} alt={movie.title} className="h-10 w-10 rounded-full" />
+                    {movie.poster_path && (
+                      <Image 
+                        src={`https://image.tmdb.org/t/p/w92${movie.poster_path}`}
+                        alt={movie.title}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                      />
+                    )}
                     <p className="ml-4 text-sm font-medium text-gray-900">{movie.title}</p>
                   </div>
                   <div className="flex items-center">
@@ -167,4 +186,3 @@ export default function AdminDashboard() {
     </div>
   )
 }
-

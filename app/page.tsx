@@ -1,6 +1,5 @@
 import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
-import { CategoriesSection } from "@/components/categories-section"
 import { DevicesSection } from "@/components/devices-section"
 import { FaqSection } from "@/components/faq-section"
 import { PricingSection } from "@/components/pricing-section"
@@ -13,7 +12,6 @@ export default function Home() {
       <Header />
       <main className="container mx-auto">
         <HeroSection />
-        {/* <CategoriesSection /> */}
 
         <GenresGrid/>
         <DevicesSection />
@@ -24,4 +22,3 @@ export default function Home() {
     </div>
   )
 }
-

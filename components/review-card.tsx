@@ -2,8 +2,15 @@ import { Star } from 'lucide-react'
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import Image from "next/image"
 
+interface Review {
+  avatar: string;
+  author: string;
+  rating: number;
+  content: string;
+}
+
 interface ReviewCardProps {
-  review: any;
+  review: Review;
 }
 
 export function ReviewCard({ review }: ReviewCardProps) {
@@ -37,4 +44,3 @@ export function ReviewCard({ review }: ReviewCardProps) {
     </Card>
   )
 }
-

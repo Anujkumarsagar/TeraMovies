@@ -30,18 +30,27 @@ interface Movie {
 }
 
 interface Review {
-  results: any[];
+  results: Array<{
+    id: string;
+    author: string;
+    content: string;
+    created_at: string;
+  }>;
 }
 
 interface Recommendation {
-  results: any[];
+  results: Array<{
+    id: string;
+    title: string;
+    poster_path: string;
+    release_date: string;
+    vote_average: string;
+  }>;
 }
 
 export default function MovieDetails() {
-
   const [isPopupOpen, setIsPopupOpen] = useState(false)
-  const [videoLink, setVideoLink] = useState("");
-  const [isMuted, setIsMuted] = useState(true)
+  const [videoLink, setVideoLink] = useState("")
   const [movie, setMovie] = useState<Movie | null>(null)
   const [review, setReview] = useState<Review>({results: []})
   const [recommand, setRecommand] = useState<Recommendation>({results: []})
@@ -59,7 +68,8 @@ export default function MovieDetails() {
 
   const fetchMovieDetails = async (movieId: string) => {
     try {
-      const response = await fetch(`https://api.themoviedb.org/3/movie/${movieId}?language=en-US`, options).then(res => res.json())
+      await fetch(`https://api.themoviedb.org/3/movie/${movieId}?language=en-US`, options)
+        .then(res => res.json())
         .then(res => setMovie(res))
     } catch (error) {
       console.error('Error fetching movie details:', error)
@@ -68,7 +78,7 @@ export default function MovieDetails() {
 
   const fetchingReview = async (moveiid: string) => {
     try {
-      const response = await fetch(`https://api.themoviedb.org/3/movie/${moveiid}/reviews?language=en-US&page=1`, {
+      await fetch(`https://api.themoviedb.org/3/movie/${moveiid}/reviews?language=en-US&page=1`, {
         method: 'GET',
         headers: {
           accept: 'application/json',
@@ -84,7 +94,7 @@ export default function MovieDetails() {
 
   const Recommand = async (moveiid :string) => {
     try {
-      const response = await fetch(`https://api.themoviedb.org/3/movie/${moveiid}/recommendations?language=en-US&page=1`, {
+      await fetch(`https://api.themoviedb.org/3/movie/${moveiid}/recommendations?language=en-US&page=1`, {
         method: 'GET',
         headers: {
           accept: 'application/json',
@@ -118,7 +128,7 @@ export default function MovieDetails() {
       fetchingReview(id);
       Recommand(id);
     }
-  }, [id]);
+  }, [id, fetchMovieDetails]);
 
   useEffect(() => {
     if (movie?.title) {
