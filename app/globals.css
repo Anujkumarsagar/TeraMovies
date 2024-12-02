@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* variablein css
+ */
+ :root {
+  --primary-color: #3498db;
+  --secondary-color: #e74c3c;
+  --font-size-base: 16px;
+  --Red: #E50914;
+ }
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+html,body{
+  scroll-behavior: smooth;
+}
+
