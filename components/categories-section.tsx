@@ -26,7 +26,7 @@ const categories = [
   },
 ]
 
-export function CategoriesSection() {
+export default function CategoriesSection() {
   return (
     <section className="py-24 bg-black/50">
       <div className="container px-4 md:px-6">

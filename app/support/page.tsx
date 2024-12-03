@@ -2,8 +2,13 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
+import dynamic from 'next/dynamic';
+const Header = dynamic(() => import('@/components/header'), {
+  ssr: false,
+});
+const Footer = dynamic(() => import('@/components/footer'), {
+  ssr: false,
+});
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
@@ -102,12 +107,9 @@ export default function Support() {
     thumbnails()
   }, [])
 
-  console.log("thumbnail", movieThumbnails)
-
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Handle form submission
-    console.log(formData)
+    e.preventDefault();
+
   }
 
   return (

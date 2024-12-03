@@ -16,7 +16,7 @@ interface Movie {
     poster_path: string
 }
 
-export function AnimatedSearchNavbar() {
+export default function AnimatedSearchNavbar() {
     const [isOpen, setIsOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
     const [searchResults, setSearchResults] = useState<Movie[]>([])

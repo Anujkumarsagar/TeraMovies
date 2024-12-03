@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { TeraboxPopup } from "./terabox-popup";
+import dynamic from "next/dynamic";
+const TeraboxPopup = dynamic(() => import("./terabox-popup"), { ssr: false });
 
 interface MovieHeroProps {
   title: string;
@@ -12,7 +13,7 @@ interface MovieHeroProps {
   image: string;
 }
 
-export function MovieHero({ title, description, image }: MovieHeroProps) {
+export default function MovieHero({ title, description, image }: MovieHeroProps) {
   const [isPopupOpen, setIsPopupOpen] = useState(false)
   const [videoLink, setVideoLink] = useState("");
   useEffect(() => {
@@ -33,7 +34,6 @@ export function MovieHero({ title, description, image }: MovieHeroProps) {
     fetchVideoLink();
   }, [title]);
 
-  console.log("Video Link",videoLink)
 
 
   return (
@@ -71,7 +71,7 @@ export function MovieHero({ title, description, image }: MovieHeroProps) {
       <TeraboxPopup
         isOpen={isPopupOpen}
         onClose={() => setIsPopupOpen(false)}
-        link={videoLink}
+        link={videoLink ? videoLink : "Not available"}
       />
     </div>
   );

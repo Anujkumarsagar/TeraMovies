@@ -9,7 +9,7 @@ interface ScrollSectionProps {
   children: React.ReactNode
 }
 
-export function ScrollSection({ title, children }: ScrollSectionProps) {
+export default function ScrollSection({ title, children }: ScrollSectionProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   const scroll = (direction: 'left' | 'right') => {

@@ -1,20 +1,23 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy } from 'react'
 import { Info, Play, Plus, Share2, Spline, Volume2, VolumeX } from 'lucide-react'
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
+import dynamic from 'next/dynamic';
+ 
+const Footer = lazy(() => import('@/components/footer'));
 import { Button } from "@/components/ui/button"
 import { CastMember } from "@/components/cast-member-card"
-import { ReviewCard } from "@/components/review-card"
+const ReviewCard = lazy(() => import('@/components/review-card'));
 import { MovieMetadata } from "@/components/movie-metadata"
 import { useParams, useRouter } from 'next/navigation'
-import { ScrollSection } from '@/components/scroll-section'
-import { MovieCard } from '@/components/movie-card'
+const ScrollSection = lazy(() => import('@/components/scroll-section'));
+const MovieCard = lazy(() => import('@/components/movie-card'));
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
-import { TeraboxPopup } from '@/components/terabox-popup'
+const TeraboxPopup = lazy(() => import('@/components/terabox-popup'));
 import Image from 'next/image'
+import Header from '@/components/header';
+import { LoadingSpinner } from '@/components/LoadinSpinner';
 
 interface Movie {
   id: string;
@@ -35,6 +38,10 @@ interface Review {
     author: string;
     content: string;
     created_at: string;
+    author_details: {
+      avatar_path: string;
+      rating: number;
+    };
   }>;
 }
 
@@ -115,7 +122,7 @@ export default function MovieDetails() {
       const querySnapshot = await getDocs(q);
       if (!querySnapshot.empty) {
         const doc = querySnapshot.docs[0];
-        setVideoLink(doc.data().customLink || "No Link Found");
+        setVideoLink(doc?.data().customLink || "No Link Found");
       }
     } catch (error) {
       console.error("Error fetching video link:", error);
@@ -137,13 +144,10 @@ export default function MovieDetails() {
   }, [movie]);
 
   if (!movie || !review || !recommand) {
-    return <Spline /> // Display loading state if movie data is not available
+    return <LoadingSpinner/> // Display loading state if movie data is not available
   }
 
-  console.log("Video Link", videoLink)
-  console.log("Movie Details", movie)
-  console.log("Review Details", review)
-  console.log("Recommand Details", recommand)
+ 
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -216,31 +220,40 @@ export default function MovieDetails() {
 
             {/* Reviews */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4">Reviews</h2>
-              <div className="space-y-12">
-                {review.results?.map((rev, index) => (
-                  <ReviewCard key={index} review={rev} />
-                ))}
-              </div>
-            </section>
+                <h2 className="text-2xl font-semibold mb-4">Reviews</h2>
+                <div className="space-y-12">
+                  {review.results?.map((rev, index) => (
+                    <ReviewCard
+                      key={index}
+                      review={{
+                        avatar: rev.author_details.avatar_path,
+                        author: rev.author,
+                        rating: rev.author_details.rating,
+                        content: rev.content
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+
 
             {/* Recommended Movies */}
             <section>
-              <h2 className="text-2xl font-semibold mb-4">Recommended Movies</h2>
-              <ScrollSection title="Recommondations " >
-                {recommand.results.map((data) => (
-                  <div key={data.id} className="w-[180px] flex-none">
-                    <MovieCard
-                      id={`${data.id}`}
-                      title={`${data.title}`}
-                      image={`https://image.tmdb.org/t/p/w500${data.poster_path}`}
-                      year={`${data.release_date}`}
-                      rating={`${data.vote_average}`}
-                    />
-                  </div>
-                ))}
-              </ScrollSection>
-            </section>
+                <h2 className="text-2xl font-semibold mb-4">Recommended Movies</h2>
+                <ScrollSection title="Recommendations">
+                  {recommand.results?.map((data) => (
+                    <div key={data.id} className="w-[180px] flex-none">
+                      <MovieCard
+                        id={`${data.id}`}
+                        title={`${data.title}`}
+                        image={`https://image.tmdb.org/t/p/w500${data.poster_path}`}
+                        year={`${data.release_date}`}
+                        rating={`${data.vote_average}`}
+                      />
+                    </div>
+                  ))}
+                </ScrollSection>
+              </section>
           </div>
         </div>
       </main>
@@ -248,8 +261,8 @@ export default function MovieDetails() {
       {/* Popup for Video Link */}
       <TeraboxPopup
         isOpen={isPopupOpen}
-        videoLink={videoLink}
-        setIsPopupOpen={setIsPopupOpen}
+        onClose={() => setIsPopupOpen(false)}
+        link={videoLink || "Link not found"}
       />
 
       <Footer />

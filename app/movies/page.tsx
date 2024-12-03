@@ -1,12 +1,10 @@
 "use client"
 
-import { MovieHero } from "@/components/movie-hero"
-import { GenresGrid } from "@/components/genres-grid"
-import { ScrollSection } from "@/components/scroll-section"
-import { MovieCard } from "@/components/movie-card"
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import { useEffect, useState } from "react"
+import { lazy, useEffect, useState } from "react"
+import Image from 'next/image';
+import GenresGrid from '@/components/genres-grid';
+import { LoadingSpinner } from '@/components/LoadinSpinner';
+
 
 interface Movie {
   id: string
@@ -19,10 +17,18 @@ interface Movie {
   vote_average: string
 }
 
+const MovieHero = lazy(() => import("@/components/movie-hero"));
+
+const ScrollSection = lazy(() => import("@/components/scroll-section"));
+const MovieCard = lazy(() => import("@/components/movie-card"));
+const Header = lazy(() => import("@/components/header"));
+const Footer = lazy(() => import("@/components/footer"));
+
 export default function MoviesAndShows() {
 
   const trendingurl = 'https://api.themoviedb.org/3/trending/movie/day?language=en-US';
   const popularityurl = `https://api.themoviedb.org/3/discover/movie?include_adult=true&include_video=false&language=en-US&page=1&sort_by=popularity.insc&with_release_type=2|3&release_date.gte={min_date}&release_date.lte={max_date}`
+
   const toprated = `https://api.themoviedb.org/3/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=vote_average.desc&without_genres=99,10755&vote_count.gte=200`
 
   const recenseries = `'https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=1&sort_by=popularity.desc&air_date.lte={max_date}&air_date.gte={min_date}`
@@ -48,11 +54,14 @@ export default function MoviesAndShows() {
 
   //popular movies
   const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
-  const [min_date, setMinDate] = useState('2022-01-01');
-  const [max_date, setMaxDate] = useState('2022-12-31');
+  const [min_date, setMinDate] = useState<string | undefined>();
+  const [max_date, setMaxDate] = useState<string | undefined>();
 
   //recent series
   const [recentSeries, setRecentSeries] = useState<Movie[]>([]);
+
+  // Add a loading state
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const minDate = new Date().toISOString().split('T')[0];
@@ -63,19 +72,18 @@ export default function MoviesAndShows() {
 
   // fetch popular movies
   const findPopular = async () => {
-    await fetch(popularityurl.replace('{min_date}', min_date).replace('{max_date}', max_date), options)
+    await fetch(popularityurl.replace('{min_date}', min_date || '').replace('{max_date}', max_date || ''), options)
       .then((res) => res.json())
       .then((json) => setPopularMovies(json.results)) 
 
-      console.log(new Date().toISOString().split('T')[0])
+
 
   }
   const SeriesRecent = async () => {
-    await fetch(recenseries.replace('{min_date}', min_date).replace('{max_date}', max_date), options)
+    await fetch(recenseries.replace('{min_date}', min_date || '').replace('{max_date}', max_date || ''), options)
       .then((res) => res.json())
-      .then((json) => setRecentSeries(json)) 
+      .then((json) => setRecentSeries(json))  
 
-      console.log(new Date().toISOString().split('T')[0])
 
   }
 
@@ -101,17 +109,27 @@ export default function MoviesAndShows() {
   }
 
   useEffect(() => {
-    findPopular();
-    SeriesRecent();
-    findTopRatedSeries();
-    findTopRated();
-    findTrending();
+    const fetchData = async () => {
+      try {
+        await Promise.all([
+          findPopular(),
+          SeriesRecent(),
+          findTopRatedSeries(),
+          findTopRated(),
+          findTrending(),
+        ]);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false); // Set loading to false after all data is fetched
+      }
+    };
+
+    fetchData();
   }, []); 
 
-  console.log("Popular", popularMovies)
-  console.log("Top Rated", topRated)
-  console.log("Top Rated Series", topRatedseries)
-  console.log("Recent Series", recentSeries)
+  // Show loading spinner while data is being fetched
+  if (loading) return <LoadingSpinner />; // Use your LoadingSpinner component
 
   if (error) return <div>{error}</div>;
   if (!movies.length) return null;

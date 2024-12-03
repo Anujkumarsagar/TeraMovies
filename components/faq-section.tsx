@@ -25,7 +25,7 @@ const faqs = [
   },
 ]
 
-export function FaqSection() {
+export default function FaqSection() {
   return (
     <section className="py-24 bg-black/50">
       <div className="container px-4 md:px-6">

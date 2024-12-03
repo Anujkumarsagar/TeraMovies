@@ -15,7 +15,7 @@ export default function AdminLogin() {
     e.preventDefault()
     try {
       await signInWithEmailAndPassword(auth, email, password)
-      console.log(email, password)
+      (email, password)
       router.push('/admin/dashboard')
     } catch (error) {
       setError('Failed to log in')
