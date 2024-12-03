@@ -9,7 +9,7 @@ interface MovieCardProps {
   title: string
   image: string
   year?: string
-  rating?: string
+  rating?: number | string
 }
 
 export function MovieCard({ id, title, image, year, rating }: MovieCardProps) {

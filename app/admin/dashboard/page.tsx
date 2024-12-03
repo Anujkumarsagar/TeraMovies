@@ -171,11 +171,11 @@ export default function AdminDashboard() {
       )}
 
       <div className="bg-white shadow sm:rounded-lg">
-        <div className="px-4 py-5 sm:p-6">
+        <div className="px-4 py-5 w-fit">
           <h2 className="text-lg font-medium text-gray-900">Added Movies</h2>
           <ul className="mt-3 divide-y divide-gray-200">
             {movies.map((movie) => (
-              <li key={movie.id} className="py-4 flex items-center justify-between">
+              <li key={movie.id} className="py-4 flex-wrap flex items-center justify-between">
                 <p className="text-sm font-medium text-gray-900">{movie.title}</p>
                 <p className="text-sm text-gray-500">{movie.customLink}</p>
               </li>

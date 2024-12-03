@@ -2,21 +2,22 @@ import { Star } from 'lucide-react'
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import Image from "next/image"
 
-interface Review {
-  avatar: string;
-  author: string;
-  rating: number;
-  content: string;
-}
+
 
 interface ReviewCardProps {
-  review: Review;
+  review: {
+    avatar: string;
+    author: string;
+    rating: number ;
+    content: string;
+    review: string
+  };
 }
 
 export function ReviewCard({ review }: ReviewCardProps) {
   return (
-    <Card className="bg-card/50 bg-gray-400">
-      <CardHeader className="flex flex-row items-center gap-4">
+    <Card className="bg-card/50  bg-gray-400">
+      <CardHeader className="flex scale-75 flex-row items-center gap-4">
         <Image
           src={review.avatar}
           alt={review.author}
@@ -28,7 +29,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
           <h4 className="font-medium">{review.author}</h4>
         
         </div>
-        <div className="ml-auto flex items-center">
+        <div className="mx-auto flex items-center">
           {Array.from({ length: review.rating }).map((_, i) => (
             <Star
               key={i}
@@ -39,7 +40,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-muted-foreground">{review.content}</p>
+        <p className="text-sm w-[70%] text-muted-foreground">{review.content}</p>
       </CardContent>
     </Card>
   )

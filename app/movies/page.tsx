@@ -6,8 +6,11 @@ import { ScrollSection } from "@/components/scroll-section"
 import { MovieCard } from "@/components/movie-card"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { useEffect, useState } from "react"
+import React, { useEffect, useState, Suspense } from "react"
+import { LoadingSpinner } from "@/components/LoadingSpinner"
+import { useRouter } from "next/navigation"
 
+// Enhanced and more precise TypeScript interfaces
 interface Movie {
   id: string
   title: string
@@ -16,106 +19,106 @@ interface Movie {
   poster_path: string
   release_date?: string
   first_air_date?: string
-  vote_average: string
+  vote_average: number
+}
+
+interface FetchOptions {
+  method: string
+  headers: {
+    accept: string
+    Authorization: string
+  }
 }
 
 export default function MoviesAndShows() {
+  const router = useRouter()
 
-  const trendingurl = 'https://api.themoviedb.org/3/trending/movie/day?language=en-US';
-  const popularityurl = `https://api.themoviedb.org/3/discover/movie?include_adult=true&include_video=false&language=en-US&page=1&sort_by=popularity.insc&with_release_type=2|3&release_date.gte={min_date}&release_date.lte={max_date}`
-  const toprated = `https://api.themoviedb.org/3/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=vote_average.desc&without_genres=99,10755&vote_count.gte=200`
+  // Centralized API configuration
+  const API_BASE_URL = 'https://api.themoviedb.org/3'
+  const API_TOKEN = "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmZjZlMDRjZDgxYTAwOTdhNWMxNmE0ODU5NjQwNjU1MyIsIm5iZiI6MTczMjg2MjE4NC4yMTEsInN1YiI6IjY3NDk2MGU4MTBhYTAzMTk4NjdlMzJmMSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.v9V6XGWPp5O8_jONbhOny4rUBSSHfzWn0SWOJy4HSoA"
 
-  const recenseries = `'https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=1&sort_by=popularity.desc&air_date.lte={max_date}&air_date.gte={min_date}`
-
-  const topratedseries = `https://api.themoviedb.org/3/discover/tv?include_adult=true&language=en-US&page=2&sort_by=vote_average.desc&vote_count.gte=200`
-
-  const options = {
+  const options: FetchOptions = {
     method: 'GET',
     headers: {
       accept: 'application/json',
-      Authorization: "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmZjZlMDRjZDgxYTAwOTdhNWMxNmE0ODU5NjQwNjU1MyIsIm5iZiI6MTczMjg2MjE4NC4yMTEsInN1YiI6IjY3NDk2MGU4MTBhYTAzMTk4NjdlMzJmMSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.v9V6XGWPp5O8_jONbhOny4rUBSSHfzWn0SWOJy4HSoA",
+      Authorization: `Bearer ${process.env.NEXT_PUBLIC_TMDB_API_KEY}` ,
     }
   }
 
-  // fetch trending movies
-  const [movies, setMovies] = useState<Movie[]>([]);
-  //top Rated
-  const [topRated, setToprated] = useState<Movie[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  // Centralized URLs with better type safety
+  const URLS = {
+    trending: `${API_BASE_URL}/trending/movie/day?language=en-US`,
+    popular: (minDate: string, maxDate: string) => 
+      `${API_BASE_URL}/discover/movie?include_adult=true&include_video=false&language=en-US&page=1&sort_by=popularity.desc&with_release_type=2|3&release_date.gte=${minDate}&release_date.lte=${maxDate}`,
+    topRated: `${API_BASE_URL}/discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=vote_average.desc&without_genres=99,10755&vote_count.gte=200`,
+    recentSeries: (minDate: string, maxDate: string) => 
+      `${API_BASE_URL}/discover/tv?include_adult=true&language=en-US&page=1&sort_by=popularity.desc&air_date.lte=${maxDate}&air_date.gte=${minDate}`,
+    topRatedSeries: `${API_BASE_URL}/discover/tv?include_adult=true&language=en-US&page=2&sort_by=vote_average.desc&vote_count.gte=200`
+  }
 
-  //top rated series
-  const [topRatedseries, setTopratedseries] = useState<Movie[]>([]);
+  // State management with more precise types
+  const [movies, setMovies] = useState<Movie[]>([])
+  const [topRated, setToprated] = useState<Movie[]>([])
+  const [topRatedseries, setTopratedseries] = useState<Movie[]>([])
+  const [popularMovies, setPopularMovies] = useState<Movie[]>([])
+  const [recentSeries, setRecentSeries] = useState<Movie[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [min_date, setMinDate] = useState('2022-01-01')
+  const [max_date, setMaxDate] = useState('2022-12-31')
 
-  //popular movies
-  const [popularMovies, setPopularMovies] = useState<Movie[]>([]);
-  const [min_date, setMinDate] = useState('2022-01-01');
-  const [max_date, setMaxDate] = useState('2022-12-31');
+  // Centralized error handling fetch function
+  const safeFetch = async (url: string, setter: React.Dispatch<React.SetStateAction<Movie[]>>) => {
+    try {
+      const res = await fetch(url, options)
+      const json = await res.json()
+      setter(json.results || [])
+    } catch (error) {
+      setError((error as Error).message)
+      console.error(error)
+    }
+  }
 
-  //recent series
-  const [recentSeries, setRecentSeries] = useState<Movie[]>([]);
+  // Fetch functions with improved error handling
+  const fetchData = async () => {
+    try {
+      // Parallel fetching using Promise.all for better performance
+      await Promise.all([
+        safeFetch(URLS.trending, setMovies),
+        safeFetch(URLS.popular(min_date, max_date), setPopularMovies),
+        safeFetch(URLS.topRated, setToprated),
+        safeFetch(URLS.topRatedSeries, setTopratedseries),
+        safeFetch(URLS.recentSeries(min_date, max_date), setRecentSeries)
+      ])
+    } catch (error) {
+      setError((error as Error).message)
+    }
+  }
 
+  // Initialize date range and fetch data
   useEffect(() => {
-    const minDate = new Date().toISOString().split('T')[0];
-    const maxDate = "2020-12-31";
-    setMinDate(minDate);
-    setMaxDate(maxDate);
-  }, []); // Empty dependency array to set initial date range on component mount
+    const minDate = new Date().toISOString().split('T')[0]
+    const maxDate = "2020-12-31"
+    setMinDate(minDate)
+    setMaxDate(maxDate)
+    fetchData()
+  }, []) 
 
-  // fetch popular movies
-  const findPopular = async () => {
-    await fetch(popularityurl.replace('{min_date}', min_date).replace('{max_date}', max_date), options)
-      .then((res) => res.json())
-      .then((json) => setPopularMovies(json.results)) 
+  // Render loading state
+  if (error) return <div className="text-red-500 p-4">{error}</div>
 
-      console.log(new Date().toISOString().split('T')[0])
-
-  }
-  const SeriesRecent = async () => {
-    await fetch(recenseries.replace('{min_date}', min_date).replace('{max_date}', max_date), options)
-      .then((res) => res.json())
-      .then((json) => setRecentSeries(json)) 
-
-      console.log(new Date().toISOString().split('T')[0])
-
-  }
-
-  // fetch top rated movies
-  const findTopRated = async () => {
-    await fetch(toprated, options)
-      .then((res) => res.json())
-      .then((json) => setToprated(json.results)) // Assuming the movies are in the 'results' field
-      .catch((error) => setError(error));
-  }
-  const findTopRatedSeries = async () => {
-    await fetch(topratedseries, options)
-      .then((res) => res.json())
-      .then((json) => setTopratedseries(json.results)) // Assuming the movies are in the 'results' field
-      .catch((error) => setError(error));
+  // Loading spinner while data is being fetched
+  if (!movies.length || !popularMovies.length || !topRated.length || !topRatedseries.length || !recentSeries.length) {
+    return <Suspense fallback={<LoadingSpinner />}> 
+      <div className="bg-[#141414] h-full">
+        <div className="min-h-screen py-16 mx-auto bg-[#141414] text-white">
+          <Header />
+          <LoadingSpinner />
+          <Footer />
+        </div>
+      </div>
+    </Suspense>
   }
 
-  const findTrending = async () => {
-    await fetch(trendingurl, options)
-      .then((res) => res.json())
-      .then((json) => setMovies(json.results)) // Assuming the movies are in the 'results' field
-      .catch((error) => setError(error));
-  }
-
-  useEffect(() => {
-    findPopular();
-    SeriesRecent();
-    findTopRatedSeries();
-    findTopRated();
-    findTrending();
-  }, []); 
-
-  console.log("Popular", popularMovies)
-  console.log("Top Rated", topRated)
-  console.log("Top Rated Series", topRatedseries)
-  console.log("Recent Series", recentSeries)
-
-  if (error) return <div>{error}</div>;
-  if (!movies.length) return null;
-  
   return (
     <div className="bg-[#141414] h-full">
       <div className="min-h-screen py-16 mx-auto bg-[#141414] text-white">
@@ -132,7 +135,7 @@ export default function MoviesAndShows() {
 
             <ScrollSection title="Most Popular">
               {popularMovies.map((movie) => (
-                <div key={movie.id} className="w-[180px] flex-none">
+                <div key={movie.id} onClick={() => router.push(`/movies/${movie.id}`)} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
                     title={movie.original_title || 'Untitled'}
@@ -146,7 +149,7 @@ export default function MoviesAndShows() {
             
             <ScrollSection title="Popular Top 10 in Genres">
             {topRated.map((movie) => (
-                <div key={movie.id} className="w-[180px] flex-none">
+                <div key={movie.id} onClick={() => router.push(`/movies/${movie.id}`)} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
                     title={movie.title || 'Untitled'}
@@ -160,7 +163,7 @@ export default function MoviesAndShows() {
 
             <ScrollSection title="Trending Now">
               {movies.map((movie) => (
-                <div key={movie.id} className="w-[180px] flex-none">
+                <div key={movie.id} onClick={() => router.push(`/movies/${movie.id}`)} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
                     title={movie.title || 'Untitled'}
@@ -174,7 +177,7 @@ export default function MoviesAndShows() {
 
             <ScrollSection title="TopRated Series">
             {topRatedseries.map((movie) => (
-                <div key={movie.id} className="w-[180px] flex-none">
+                <div key={movie.id} onClick={() => router.push(`/movies/${movie.id}`)} className="w-[180px] flex-none">
                   <MovieCard
                     id={movie.id}
                     title={movie.name || 'Untitled'}
