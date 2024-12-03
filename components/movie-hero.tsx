@@ -12,6 +12,8 @@ interface MovieHeroProps {
   image: string;
 }
 
+
+
 export function MovieHero({ title, description, image }: MovieHeroProps) {
   const [isPopupOpen, setIsPopupOpen] = useState(false)
   const [videoLink, setVideoLink] = useState("");
@@ -70,7 +72,7 @@ export function MovieHero({ title, description, image }: MovieHeroProps) {
 
       <TeraboxPopup
         isOpen={isPopupOpen}
-        onClose={() => setIsPopupOpen(false)}
+        setIsPopupOpen={setIsPopupOpen}
         link={videoLink}
       />
     </div>

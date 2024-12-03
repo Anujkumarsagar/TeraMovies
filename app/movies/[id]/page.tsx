@@ -273,7 +273,7 @@ export default function MovieDetails() {
       {/* Popup for Video Link */}
       <TeraboxPopup
         isOpen={isPopupOpen}
-        videoLink={videoLink}
+        link={videoLink}
         setIsPopupOpen={setIsPopupOpen}
       />
 
