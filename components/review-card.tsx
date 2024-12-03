@@ -13,7 +13,7 @@ interface ReviewCardProps {
   review: Review;
 }
 
-export function ReviewCard({ review }: ReviewCardProps) {
+export default function ReviewCard({ review }: ReviewCardProps) {
   return (
     <Card className="bg-card/50 bg-gray-400">
       <CardHeader className="flex flex-row items-center gap-4">

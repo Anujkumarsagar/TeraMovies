@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 
-export function HeroSection() {
+export default function HeroSection() {
   return (
     <section className="relative min-h-screen w-full flex items-center justify-center text-center py-32">
       <div className=" rounded-xl  max-h-[70%]  overflow-hidden mt-10">

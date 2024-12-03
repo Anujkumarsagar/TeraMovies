@@ -20,7 +20,7 @@ interface MoviesByGenre {
   [key: string]: Movie[];
 }
 
-export function GenresGrid() {
+export default function GenresGrid() {
   const [genres, setGenres] = useState<Genre[]>([]);
   const [moviesByGenre, setMoviesByGenre] = useState<MoviesByGenre>({});
   const [error, setError] = useState<string | null>(null);

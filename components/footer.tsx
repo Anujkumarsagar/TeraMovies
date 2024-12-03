@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Facebook, Instagram, Linkedin } from 'lucide-react'
 
-export function Footer() {
+export default function Footer() {
   return (
     <footer className="border-t bg-background/50 backdrop-blur-sm">
       <div className="container px-4 md:px-6 py-16">

@@ -22,7 +22,7 @@ const plans = [
   },
 ]
 
-export function PricingSection() {
+export default function PricingSection() {
   return (
     <section className="py-24">
       <div className="container px-4 md:px-6">

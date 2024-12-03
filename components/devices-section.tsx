@@ -34,7 +34,7 @@ const devices = [
   },
 ]
 
-export function DevicesSection() {
+export default function DevicesSection() {
   return (
     <section className="py-24">
       <div className="container px-4 md:px-6">
